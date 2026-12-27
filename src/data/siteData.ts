@@ -299,7 +299,7 @@ export const FULL_TEAM_MEMBERS: TeamMember[] = [
     bio: 'Full-stack developer with expertise in Spring Boot, React, Angular, and Flutter, contributing to enterprise ERP platforms.',
   },
   {
-    name: 'Shagufta Sajid',
+    name: 'BOT Master',
     role: 'Junior Software Engineer · SQL & Backend',
     group: 'erp',
     groupLabel: 'ERP & Core',
