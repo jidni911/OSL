@@ -7,15 +7,16 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { ensureGsap } from '../utils/gsapSetup';
 
-/* 1. SILKY DAMPED MAGNETIC SPRING BUTTON (Zero React re-renders per frame) */
+/* 1. GSAP quickTo MAGNETIC ELASTIC BUTTON (GPU-only, elastic snap-back) */
 interface MagneticButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   strength?: number;
   children: ReactNode;
 }
 
 export function MagneticButton({
-  strength = 0.24,
+  strength = 0.28,
   className = '',
   children,
   onMouseMove,
@@ -24,69 +25,54 @@ export function MagneticButton({
   ...rest
 }: MagneticButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
-  const physics = useRef({ tx: 0, ty: 0, ts: 1, x: 0, y: 0, s: 1, raf: 0, running: false });
-
-  const startLoop = () => {
-    const p = physics.current;
-    if (p.running) return;
-    p.running = true;
-
-    const tick = () => {
-      const el = ref.current;
-      const ease = 0.14;
-      p.x += (p.tx - p.x) * ease;
-      p.y += (p.ty - p.y) * ease;
-      p.s += (p.ts - p.s) * ease;
-
-      if (el) {
-        el.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) scale(${p.s.toFixed(4)})`;
-      }
-
-      const settled =
-        Math.abs(p.tx - p.x) < 0.05 &&
-        Math.abs(p.ty - p.y) < 0.05 &&
-        Math.abs(p.ts - p.s) < 0.0008;
-
-      if (settled) {
-        p.x = p.tx;
-        p.y = p.ty;
-        p.s = p.ts;
-        if (el) {
-          el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) scale(${p.s})`;
-        }
-        p.running = false;
-      } else {
-        p.raf = requestAnimationFrame(tick);
-      }
-    };
-
-    p.raf = requestAnimationFrame(tick);
-  };
+  const settersRef = useRef<{
+    x: gsap.QuickToFunc;
+    y: gsap.QuickToFunc;
+    scale: gsap.QuickToFunc;
+  } | null>(null);
 
   useEffect(() => {
-    const p = physics.current;
-    return () => cancelAnimationFrame(p.raf);
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { gsap } = ensureGsap();
+    settersRef.current = {
+      x: gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' }),
+      y: gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' }),
+      scale: gsap.quickTo(el, 'scale', { duration: 0.35, ease: 'power3.out' }),
+    };
+    return () => {
+      gsap.killTweensOf(el);
+      settersRef.current = null;
+    };
   }, []);
 
   const handleMove = (e: MouseEvent<HTMLButtonElement>) => {
     const el = ref.current;
-    if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const s = settersRef.current;
+    if (el && s) {
       const rect = el.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      physics.current.tx = (e.clientX - cx) * strength;
-      physics.current.ty = (e.clientY - cy) * strength;
-      physics.current.ts = 1.03;
-      startLoop();
+      s.x((e.clientX - cx) * strength);
+      s.y((e.clientY - cy) * strength);
+      s.scale(1.035);
     }
     onMouseMove?.(e);
   };
 
   const handleLeave = (e: MouseEvent<HTMLButtonElement>) => {
-    physics.current.tx = 0;
-    physics.current.ty = 0;
-    physics.current.ts = 1;
-    startLoop();
+    const el = ref.current;
+    if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const { gsap } = ensureGsap();
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: 0.72,
+        ease: 'elastic.out(1, 0.42)',
+        overwrite: 'auto',
+      });
+    }
     onMouseLeave?.(e);
   };
 
@@ -104,7 +90,7 @@ export function MagneticButton({
   );
 }
 
-/* 2. SILKY 3D PERSPECTIVE TILT GLASS CARD (rAF Lerp + Dual-Theme Specular Flare) */
+/* 2. GSAP quickTo 3D PERSPECTIVE TILT GLASS CARD (Dual-Theme Specular Flare) */
 interface TiltGlassCardProps {
   children: ReactNode;
   className?: string;
@@ -118,96 +104,54 @@ export function TiltGlassCard({
 }: TiltGlassCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const flareRef = useRef<HTMLDivElement>(null);
-  const p = useRef({
-    trx: 0,
-    try: 0,
-    tty: 0,
-    to: 0,
-    rx: 0,
-    ry: 0,
-    ty: 0,
-    o: 0,
-    gx: 50,
-    gy: 50,
-    raf: 0,
-    running: false,
-  });
-
-  const startLoop = () => {
-    const s = p.current;
-    if (s.running) return;
-    s.running = true;
-
-    const tick = () => {
-      const card = cardRef.current;
-      const flare = flareRef.current;
-      const ease = 0.11;
-
-      s.rx += (s.trx - s.rx) * ease;
-      s.ry += (s.try - s.ry) * ease;
-      s.ty += (s.tty - s.ty) * ease;
-      s.o += (s.to - s.o) * ease;
-
-      if (card) {
-        card.style.transform = `perspective(1000px) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) translate3d(0, ${s.ty.toFixed(2)}px, 0)`;
-      }
-      if (flare) {
-        flare.style.opacity = s.o.toFixed(3);
-        flare.style.background = `radial-gradient(340px circle at ${s.gx.toFixed(1)}% ${s.gy.toFixed(1)}%, var(--tilt-flare), var(--tilt-flare-mid) 36%, transparent 72%)`;
-      }
-
-      const settled =
-        Math.abs(s.trx - s.rx) < 0.02 &&
-        Math.abs(s.try - s.ry) < 0.02 &&
-        Math.abs(s.tty - s.ty) < 0.04 &&
-        Math.abs(s.to - s.o) < 0.01;
-
-      if (settled) {
-        s.rx = s.trx;
-        s.ry = s.try;
-        s.ty = s.tty;
-        s.o = s.to;
-        if (card) {
-          card.style.transform = `perspective(1000px) rotateX(${s.rx}deg) rotateY(${s.ry}deg) translate3d(0, ${s.ty}px, 0)`;
-        }
-        if (flare) flare.style.opacity = String(s.o);
-        s.running = false;
-      } else {
-        s.raf = requestAnimationFrame(tick);
-      }
-    };
-
-    s.raf = requestAnimationFrame(tick);
-  };
+  const settersRef = useRef<{
+    rx: gsap.QuickToFunc;
+    ry: gsap.QuickToFunc;
+    y: gsap.QuickToFunc;
+    o: gsap.QuickToFunc;
+  } | null>(null);
 
   useEffect(() => {
-    const s = p.current;
-    return () => cancelAnimationFrame(s.raf);
+    const card = cardRef.current;
+    const flare = flareRef.current;
+    if (!card || !flare || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { gsap } = ensureGsap();
+    gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
+    settersRef.current = {
+      rx: gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3.out' }),
+      ry: gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' }),
+      y: gsap.quickTo(card, 'y', { duration: 0.5, ease: 'power3.out' }),
+      o: gsap.quickTo(flare, 'opacity', { duration: 0.35, ease: 'power2.out' }),
+    };
+    return () => {
+      gsap.killTweensOf(card);
+      gsap.killTweensOf(flare);
+      settersRef.current = null;
+    };
   }, []);
 
   const handleMove = (e: MouseEvent<HTMLDivElement>) => {
     const card = cardRef.current;
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const flare = flareRef.current;
+    const s = settersRef.current;
+    if (!card || !flare || !s) return;
     const rect = card.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    const s = p.current;
-    s.trx = (0.5 - py) * maxTilt * 2;
-    s.try = (px - 0.5) * maxTilt * 2;
-    s.tty = -4;
-    s.to = 1;
-    s.gx = px * 100;
-    s.gy = py * 100;
-    startLoop();
+    s.rx((0.5 - py) * maxTilt * 2);
+    s.ry((px - 0.5) * maxTilt * 2);
+    s.y(-4);
+    s.o(1);
+    flare.style.background = `radial-gradient(340px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, var(--tilt-flare), var(--tilt-flare-mid) 36%, transparent 72%)`;
   };
 
   const handleLeave = () => {
-    const s = p.current;
-    s.trx = 0;
-    s.try = 0;
-    s.tty = 0;
-    s.to = 0;
-    startLoop();
+    const s = settersRef.current;
+    if (!s) return;
+    s.rx(0);
+    s.ry(0);
+    s.y(0);
+    s.o(0);
   };
 
   return (
@@ -228,7 +172,7 @@ export function TiltGlassCard({
   );
 }
 
-/* 3. MORPHING SLIDING-PILL TAB BAR (Dual Theme) */
+/* 3. GSAP MORPHING SLIDING-PILL TAB BAR (Dual Theme, Flip-smooth) */
 interface TabOption<T extends string> {
   id: T;
   label: string;
@@ -250,25 +194,35 @@ export function MorphingTabs<T extends string>({
   compact = false,
 }: MorphingTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
+  const [mounted, setMounted] = useState(false);
 
   useLayoutEffect(() => {
-    const update = () => {
+    const { gsap } = ensureGsap();
+    const update = (instant = false) => {
       const btn = btnRefs.current[activeId];
-      const wrap = containerRef.current;
-      if (btn && wrap) {
-        setIndicator({
-          left: btn.offsetLeft,
+      const pill = pillRef.current;
+      if (!btn || !pill) return;
+      if (instant) {
+        gsap.set(pill, { x: btn.offsetLeft, width: btn.offsetWidth, opacity: 1 });
+        setMounted(true);
+      } else {
+        gsap.to(pill, {
+          x: btn.offsetLeft,
           width: btn.offsetWidth,
-          ready: true,
+          opacity: 1,
+          duration: 0.48,
+          ease: 'power4.out',
+          overwrite: 'auto',
         });
       }
     };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [activeId, tabs.length]);
+    update(!mounted);
+    const onResize = () => update(true);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [activeId, tabs.length, mounted]);
 
   return (
     <div
@@ -280,15 +234,10 @@ export function MorphingTabs<T extends string>({
       }`}
     >
       <span
+        ref={pillRef}
         aria-hidden="true"
-        className="absolute top-1 bottom-1 rounded-lg bg-gradient-to-r from-orange-600 to-amber-500 shadow-[0_6px_20px_-6px_rgba(249,115,22,0.75),inset_0_1px_0_rgba(255,255,255,0.32)] pointer-events-none"
-        style={{
-          left: `${indicator.left}px`,
-          width: `${indicator.width}px`,
-          opacity: indicator.ready ? 1 : 0,
-          transition:
-            'left 420ms cubic-bezier(0.16, 1, 0.3, 1), width 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease',
-        }}
+        className="absolute top-1 bottom-1 left-0 rounded-lg bg-gradient-to-r from-orange-600 to-amber-500 shadow-[0_6px_20px_-6px_rgba(249,115,22,0.75),inset_0_1px_0_rgba(255,255,255,0.32)] pointer-events-none opacity-0"
+        style={{ willChange: 'transform, width' }}
       />
 
       {tabs.map((tab) => {
@@ -315,12 +264,14 @@ export function MorphingTabs<T extends string>({
   );
 }
 
-/* 4. SILKY CURSOR AMBIENT AURA (Desktop only, dual-theme opacity) */
+/* 4. GSAP quickTo CURSOR AMBIENT AURA (Desktop only, zero manual rAF loop) */
 export function CursorAura() {
   const orbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = orbRef.current;
     if (
+      !el ||
       typeof window === 'undefined' ||
       window.matchMedia('(pointer: coarse)').matches ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -328,39 +279,20 @@ export function CursorAura() {
       return;
     }
 
-    let targetX = window.innerWidth * 0.5;
-    let targetY = window.innerHeight * 0.3;
-    let currentX = targetX;
-    let currentY = targetY;
-    let rafId = 0;
-    let running = false;
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.1;
-      currentY += (targetY - currentY) * 0.1;
-      if (orbRef.current) {
-        orbRef.current.style.transform = `translate3d(${(currentX - 240).toFixed(1)}px, ${(currentY - 240).toFixed(1)}px, 0)`;
-      }
-      if (Math.abs(targetX - currentX) < 0.3 && Math.abs(targetY - currentY) < 0.3) {
-        running = false;
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+    const { gsap } = ensureGsap();
+    gsap.set(el, { x: window.innerWidth * 0.5 - 240, y: window.innerHeight * 0.3 - 240 });
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' });
 
     const onMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      if (!running) {
-        running = true;
-        rafId = requestAnimationFrame(tick);
-      }
+      xTo(e.clientX - 240);
+      yTo(e.clientY - 240);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => {
       window.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(rafId);
+      gsap.killTweensOf(el);
     };
   }, []);
 

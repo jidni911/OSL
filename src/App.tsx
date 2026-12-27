@@ -50,6 +50,8 @@ import { MorphingStage } from './components/MorphingStage';
 import { MorphingText, KineticTicker } from './components/MorphingText';
 import { CommandPalette } from './components/CommandPalette';
 import { QuickDock } from './components/QuickDock';
+import { GsapChoreography } from './components/GsapChoreography';
+import { ensureGsap } from './utils/gsapSetup';
 
 const HERO_MORPH_WORDS = [
   'entire operation',
@@ -155,70 +157,40 @@ export default function App() {
     ogUrl.content = canonicalUrl;
   }, []);
 
-  // Silky damped rAF lerp hero parallax & 3D perspective tilt (pauses automatically when settled)
+  // GSAP ScrollTrigger hero parallax & 3D perspective tilt (respects reduced motion)
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
+    const copy = heroCopyRef.current;
+    const consoleEl = heroConsoleRef.current;
+    if (!copy && !consoleEl) return;
 
-    let targetFactor = 0;
-    let currentFactor = 0;
-    let rafId = 0;
-    let running = false;
+    const { gsap } = ensureGsap();
+    const mm = gsap.matchMedia();
 
-    const applyTransforms = (factor: number) => {
-      if (heroCopyRef.current) {
-        heroCopyRef.current.style.transform = `translate3d(0, ${(-factor * 34).toFixed(2)}px, 0)`;
-        heroCopyRef.current.style.opacity = Math.max(0.28, 1 - factor * 0.52).toFixed(3);
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      if (consoleEl) {
+        gsap.set(consoleEl, { transformPerspective: 1200, rotationX: 4.2 });
       }
-
-      if (heroConsoleRef.current) {
-        const rx = (1 - factor) * 4.2 - 1.8;
-        const ry = factor * -2.6;
-        const ty = -factor * 16;
-        const sc = 1 - factor * 0.036;
-        heroConsoleRef.current.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#top',
+          start: 'top top',
+          end: '+=680',
+          scrub: 0.55,
+        },
+      });
+      if (copy) {
+        tl.to(copy, { y: -36, opacity: 0.42, ease: 'none' }, 0);
       }
-    };
-
-    const tick = () => {
-      currentFactor += (targetFactor - currentFactor) * 0.12;
-      const settled = Math.abs(targetFactor - currentFactor) < 0.0005;
-      if (settled) currentFactor = targetFactor;
-
-      applyTransforms(currentFactor);
-
-      if (settled) {
-        running = false;
-        rafId = 0;
-        return;
+      if (consoleEl) {
+        tl.to(
+          consoleEl,
+          { rotationX: -1.8, rotationY: -2.6, y: -18, scale: 0.964, ease: 'none' },
+          0
+        );
       }
-      rafId = requestAnimationFrame(tick);
-    };
+    });
 
-    const startLoop = () => {
-      if (!running) {
-        running = true;
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const readScroll = () => {
-      targetFactor = Math.min(Math.max(window.scrollY / 650, 0), 1);
-      startLoop();
-    };
-
-    targetFactor = Math.min(Math.max(window.scrollY / 650, 0), 1);
-    currentFactor = targetFactor;
-    applyTransforms(currentFactor);
-    window.addEventListener('scroll', readScroll, { passive: true });
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', readScroll);
-    };
+    return () => mm.revert();
   }, []);
 
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
@@ -311,6 +283,9 @@ export default function App() {
         <div className="absolute inset-0 bg-glass-grid opacity-75" />
         <div className="absolute inset-0 bg-noise opacity-35" />
       </div>
+
+      {/* Global GSAP ScrollTrigger Choreography & Progress Beam */}
+      <GsapChoreography />
 
       {/* Desktop Ambient Cursor Aura */}
       <CursorAura />
@@ -459,6 +434,7 @@ export default function App() {
                   </p>
                   <h2
                     id="products-heading"
+                    data-gsap="heading"
                     className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
                   >
                     Purpose-built software products for every business function.
@@ -643,6 +619,7 @@ export default function App() {
                 </p>
                 <h2
                   id="impact-heading"
+                  data-gsap="heading"
                   className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
                 >
                   Measurable operational gains from day one.
@@ -689,6 +666,7 @@ export default function App() {
                 </p>
                 <h2
                   id="services-heading"
+                  data-gsap="heading"
                   className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
                 >
                   Full-cycle software engineering beyond ERP licensing.
@@ -698,7 +676,7 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gsap-stagger-grid">
                 {SERVICES.map((service) => {
                   const isExpanded = expandedService === service.number;
                   return (
@@ -785,6 +763,7 @@ export default function App() {
                 </p>
                 <h2
                   id="industries-heading"
+                  data-gsap="heading"
                   className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
                 >
                   Tailored deployments across twelve industries.
@@ -971,6 +950,7 @@ export default function App() {
                   </p>
                   <h2
                     id="about-heading"
+                    data-gsap="heading"
                     className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
                   >
                     Built on trust, engineered for mission-critical operations.
@@ -1166,6 +1146,7 @@ export default function App() {
                   </p>
                   <h2
                     id="insights-heading"
+                    data-gsap="heading"
                     className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink"
                   >
                     Latest from Orange Solutions.
@@ -1278,6 +1259,7 @@ export default function App() {
                 </p>
                 <h2
                   id="faq-heading"
+                  data-gsap="heading"
                   className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink"
                 >
                   Answers on ERP cost, compliance, and deployment.

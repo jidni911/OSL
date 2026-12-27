@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { MEDIA_ASSETS } from '../data/siteData';
 import { SafeImage } from './SafeImage';
 import { MagneticButton } from './InteractiveFX';
+import { ensureGsap } from '../utils/gsapSetup';
 
 interface StageScene {
   id: string;
@@ -60,91 +61,102 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const barRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const narrativeRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const activeIdxRef = useRef(0);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame) return;
 
-    let targetP = 0;
-    let currentP = 0;
-    let rafId = 0;
-    let running = false;
+    const { gsap } = ensureGsap();
+    const mm = gsap.matchMedia();
 
-    const tick = () => {
-      if (prefersReduced) {
-        currentP = targetP;
-      } else {
-        currentP += (targetP - currentP) * 0.12;
-        if (Math.abs(targetP - currentP) < 0.0004) currentP = targetP;
-      }
-
-      const entry = Math.min(currentP / 0.22, 1);
-      const easedEntry = 1 - Math.pow(1 - entry, 3);
-      const scale = prefersReduced ? 1 : 0.88 + easedEntry * 0.12;
-      const radius = prefersReduced ? 20 : 38 - easedEntry * 20;
-
-      if (frameRef.current) {
-        frameRef.current.style.transform = `scale(${scale.toFixed(4)})`;
-        frameRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
-      }
-
-      const nextIdx = Math.min(
-        SCENES.length - 1,
-        Math.floor(currentP * SCENES.length)
-      );
-
-      SCENES.forEach((_, idx) => {
-        const segStart = idx / SCENES.length;
-        const segWidth = 1 / SCENES.length;
-        const fill = Math.min(Math.max((currentP - segStart) / segWidth, 0), 1);
-        const bar = barRefs.current[idx];
-        if (bar) {
-          bar.style.transform = `scaleX(${fill.toFixed(4)})`;
-        }
-        const imgWrap = imgRefs.current[idx];
-        if (imgWrap && !prefersReduced && idx === nextIdx) {
-          const zoom = 1.03 + currentP * 0.09;
-          imgWrap.style.transform = `scale(${zoom.toFixed(4)})`;
-        }
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      // Initial aperture state (GSAP clip-path wipe + scale)
+      gsap.set(frame, {
+        scale: 0.88,
+        clipPath: 'inset(6% 5% 6% 5% round 36px)',
       });
 
-      if (nextIdx !== activeIdxRef.current) {
-        activeIdxRef.current = nextIdx;
-        setActiveIdx(nextIdx);
-      }
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.65,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const nextIdx = Math.min(SCENES.length - 1, Math.floor(p * SCENES.length));
+            if (nextIdx !== activeIdxRef.current) {
+              activeIdxRef.current = nextIdx;
+              setActiveIdx(nextIdx);
+            }
+            // Scrub progress rails cleanly
+            SCENES.forEach((_, idx) => {
+              const segStart = idx / SCENES.length;
+              const segWidth = 1 / SCENES.length;
+              const fill = Math.min(Math.max((p - segStart) / segWidth, 0), 1);
+              const bar = barRefs.current[idx];
+              if (bar) {
+                gsap.set(bar, { scaleX: fill });
+              }
+            });
+          },
+        },
+      });
 
-      if (currentP === targetP) {
-        running = false;
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+      // Aperture opens smoothly as section settles in
+      tl.to(
+        frame,
+        {
+          scale: 1,
+          clipPath: 'inset(0% 0% 0% 0% round 22px)',
+          ease: 'power2.out',
+          duration: 0.28,
+        },
+        0
+      );
 
-    const readTarget = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = el.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return;
-      targetP = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-      if (!running) {
-        running = true;
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+      // Gentle scrubbed cinematic zoom across the photography layer
+      imgRefs.current.forEach((imgWrap) => {
+        if (imgWrap) {
+          tl.fromTo(
+            imgWrap,
+            { scale: 1.02, yPercent: -2 },
+            { scale: 1.12, yPercent: 2, ease: 'none', duration: 1 },
+            0
+          );
+        }
+      });
+    });
 
-    readTarget();
-    window.addEventListener('scroll', readTarget, { passive: true });
-    window.addEventListener('resize', readTarget);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', readTarget);
-      window.removeEventListener('resize', readTarget);
-    };
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: reduce)', () => {
+      gsap.set(frame, { scale: 1, clipPath: 'inset(0% 0% 0% 0% round 22px)' });
+    });
+
+    return () => mm.revert();
   }, []);
+
+  // Crisp GSAP narrative entrance on scene switch
+  useEffect(() => {
+    const el = narrativeRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { gsap } = ensureGsap();
+    gsap.fromTo(
+      el.children,
+      { autoAlpha: 0, y: 18 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      }
+    );
+  }, [activeIdx]);
 
   const activeScene = SCENES[activeIdx];
 
@@ -157,10 +169,10 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
       <div className="sticky top-0 h-screen flex flex-col justify-center px-6 lg:px-10">
         <div
           ref={frameRef}
-          className="relative max-w-7xl w-full h-[76vh] max-h-[680px] mx-auto overflow-hidden border border-line shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)]"
-          style={{ willChange: 'transform', borderRadius: '38px', transform: 'scale(0.88)' }}
+          className="relative max-w-7xl w-full h-[76vh] max-h-[680px] mx-auto overflow-hidden border border-line shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)] rounded-[22px]"
+          style={{ willChange: 'transform, clip-path' }}
         >
-          {/* Full-bleed photography with damped zoom & dark vignette (stays crisp in both themes) */}
+          {/* Full-bleed photography with GSAP scrubbed zoom */}
           {SCENES.map((scene, idx) => {
             const isActive = idx === activeIdx;
             return (
@@ -215,7 +227,7 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
 
           {/* Bottom Narrative Overlay */}
           <div className="absolute bottom-8 inset-x-8 z-20 flex items-end justify-between gap-8">
-            <div key={activeScene.id} className="max-w-xl animate-panel-enter space-y-3">
+            <div ref={narrativeRef} className="max-w-xl space-y-3">
               <p className="font-mono text-xs font-semibold text-orange-400 tracking-wide">
                 {activeScene.eyebrow}
               </p>

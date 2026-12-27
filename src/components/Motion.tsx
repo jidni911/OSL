@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ensureGsap } from '../utils/gsapSetup';
 
 interface RevealProps {
   children: ReactNode;
@@ -11,48 +12,47 @@ export function Reveal({
   children,
   className = '',
   delay = 0,
-  distance = 20,
+  distance = 24,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setVisible(true);
-      return;
-    }
+    const { gsap } = ensureGsap();
+    const mm = gsap.matchMedia();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: distance, scale: 0.985 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.72,
+          delay: delay / 1000,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
+            once: true,
+          },
         }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
-    );
+      );
+    });
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(el, { autoAlpha: 1, y: 0, scale: 1 });
+    });
+
+    return () => mm.revert();
+  }, [delay, distance]);
 
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${distance}px, 0) scale(0.988)`,
-        transition: `opacity 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-        willChange: 'transform, opacity',
-      }}
-    >
+    <div ref={ref} className={className} style={{ willChange: 'transform, opacity' }}>
       {children}
     </div>
   );
@@ -73,45 +73,36 @@ export function AnimatedCounter({
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(0);
-  const startedRef = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+    const { gsap, ScrollTrigger } = ensureGsap();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setValue(target);
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !startedRef.current) {
-          startedRef.current = true;
-          const startTime = performance.now();
-
-          const tick = (now: number) => {
-            const elapsed = now - startTime;
-            const progress = Math.min(elapsed / durationMs, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setValue(Math.round(eased * target));
-            if (progress < 1) {
-              requestAnimationFrame(tick);
-            }
-          };
-
-          requestAnimationFrame(tick);
-          observer.disconnect();
-        }
+    const counter = { val: 0 };
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        gsap.to(counter, {
+          val: target,
+          duration: durationMs / 1000,
+          ease: 'expo.out',
+          onUpdate: () => setValue(Math.round(counter.val)),
+        });
       },
-      { threshold: 0.25 }
-    );
+    });
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      trigger.kill();
+      gsap.killTweensOf(counter);
+    };
   }, [target, durationMs]);
 
   return (
@@ -129,44 +120,48 @@ interface AnimatedBarProps {
 }
 
 export function AnimatedBar({ percent, className = '', delay = 0 }: AnimatedBarProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const wrap = wrapRef.current;
+    const bar = barRef.current;
+    if (!wrap || !bar) return;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setVisible(true);
-      return;
-    }
+    const { gsap } = ensureGsap();
+    const mm = gsap.matchMedia();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        bar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.95,
+          delay: delay / 1000,
+          ease: 'expo.out',
+          scrollTrigger: {
+            trigger: wrap,
+            start: 'top 92%',
+            once: true,
+          },
         }
-      },
-      { threshold: 0.2 }
-    );
+      );
+    });
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(bar, { scaleX: 1 });
+    });
+
+    return () => mm.revert();
+  }, [delay]);
 
   return (
-    <div ref={ref} className={`h-1.5 w-full rounded-full bg-line overflow-hidden ${className}`}>
+    <div ref={wrapRef} className={`h-1.5 w-full rounded-full bg-line overflow-hidden ${className}`}>
       <div
+        ref={barRef}
         className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 origin-left"
-        style={{
-          width: `${percent}%`,
-          transform: visible ? 'scaleX(1)' : 'scaleX(0)',
-          transition: `transform 880ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-        }}
+        style={{ width: `${percent}%`, transform: 'scaleX(0)', willChange: 'transform' }}
       />
     </div>
   );

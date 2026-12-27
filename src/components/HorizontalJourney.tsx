@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProductItem } from '../data/siteData';
+import { ensureGsap } from '../utils/gsapSetup';
 
 interface HorizontalJourneyProps {
   products: ProductItem[];
@@ -15,69 +16,84 @@ export function HorizontalJourney({ products, onInspect }: HorizontalJourneyProp
   const activeIdxRef = useRef(0);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    const bar = barRef.current;
+    if (!section || !track || !bar) return;
 
-    let targetP = 0;
-    let currentP = 0;
-    let rafId = 0;
-    let running = false;
+    const { gsap, ScrollTrigger } = ensureGsap();
+    const mm = gsap.matchMedia();
 
-    const tick = () => {
-      if (prefersReduced) {
-        currentP = targetP;
-      } else {
-        currentP += (targetP - currentP) * 0.12;
-        if (Math.abs(targetP - currentP) < 0.0004) currentP = targetP;
-      }
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      const getMaxShift = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
 
-      const track = trackRef.current;
-      if (track) {
-        const maxShift = Math.max(0, track.scrollWidth - window.innerWidth + 80);
-        track.style.transform = `translate3d(${(-currentP * maxShift).toFixed(2)}px, 0, 0)`;
-      }
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${currentP.toFixed(4)})`;
-      }
+      // Smooth GSAP ScrollTrigger horizontal scrub + velocity-linked skew
+      const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.4, ease: 'power3.out' });
+      const clampSkew = gsap.utils.clamp(-4, 4);
+      let resetTimer = 0;
 
-      const nextIdx = Math.min(
-        products.length - 1,
-        Math.round(currentP * (products.length - 1))
-      );
-      if (nextIdx !== activeIdxRef.current) {
-        activeIdxRef.current = nextIdx;
-        setActiveIdx(nextIdx);
-      }
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const nextIdx = Math.min(
+              products.length - 1,
+              Math.round(p * (products.length - 1))
+            );
+            if (nextIdx !== activeIdxRef.current) {
+              activeIdxRef.current = nextIdx;
+              setActiveIdx(nextIdx);
+            }
 
-      if (currentP === targetP) {
-        running = false;
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+            // Velocity-driven subtle momentum tilt (classic GSAP showcase feel)
+            const skew = clampSkew(self.getVelocity() / -550);
+            skewTo(skew);
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => skewTo(0), 100);
+          },
+        },
+      });
 
-    const readTarget = () => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      const scrollable = section.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return;
-      targetP = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-      if (!running) {
-        running = true;
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+      tl.to(track, { x: () => -getMaxShift(), ease: 'none' }, 0);
+      tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
 
-    readTarget();
-    window.addEventListener('scroll', readTarget, { passive: true });
-    window.addEventListener('resize', readTarget);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', readTarget);
-      window.removeEventListener('resize', readTarget);
-    };
+      return () => {
+        window.clearTimeout(resetTimer);
+        ScrollTrigger.refresh();
+      };
+    });
+
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: reduce)', () => {
+      const getMaxShift = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+      gsap.to(track, {
+        x: () => -getMaxShift(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const nextIdx = Math.min(
+              products.length - 1,
+              Math.round(self.progress * (products.length - 1))
+            );
+            if (nextIdx !== activeIdxRef.current) {
+              activeIdxRef.current = nextIdx;
+              setActiveIdx(nextIdx);
+            }
+          },
+        },
+      });
+    });
+
+    return () => mm.revert();
   }, [products.length]);
 
   return (
@@ -96,6 +112,7 @@ export function HorizontalJourney({ products, onInspect }: HorizontalJourneyProp
             </p>
             <h2
               id="journey-heading"
+              data-gsap="heading"
               className="text-3xl lg:text-5xl font-display font-bold tracking-tight text-ink leading-[1.08]"
             >
               Thirteen platforms. One fluid motion.
@@ -117,7 +134,7 @@ export function HorizontalJourney({ products, onInspect }: HorizontalJourneyProp
           </div>
         </div>
 
-        {/* Inertial Horizontal Moving Glass Track */}
+        {/* GSAP ScrollTrigger Horizontal Glass Track */}
         <div className="w-full overflow-visible">
           <div
             ref={trackRef}
