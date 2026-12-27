@@ -184,30 +184,34 @@ export function ClientMarquee({ logos }: ClientMarqueeProps) {
   const renderTile = (src: string, idx: number, prefix: string) => (
     <div
       key={`${prefix}-${idx}`}
-      className="shrink-0 w-36 sm:w-44 h-20 bg-white/95 border border-line rounded-xl px-4 py-2.5 flex items-center justify-center shadow-[0_10px_28px_-14px_rgba(20,20,19,0.2)] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-[1.03] hover:border-orange-400 hover:shadow-[0_16px_36px_-14px_rgba(249,115,22,0.38)] group"
+      className="shrink-0 w-48 sm:w-60 h-28 sm:h-32 bg-white/95 border border-line rounded-2xl px-5 py-3.5 flex items-center justify-center shadow-[0_10px_28px_-14px_rgba(20,20,19,0.18)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-[1.03] hover:border-orange-400 hover:shadow-[0_16px_36px_-14px_rgba(249,115,22,0.36)] group"
     >
       <img
         src={src}
         alt={`Orange Solutions client organization logo ${idx + 1}`}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="max-h-12 max-w-full object-contain opacity-90 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+        className="max-h-20 sm:max-h-24 max-w-full object-contain opacity-95 group-hover:opacity-100 transition-transform duration-300 group-hover:scale-105"
       />
     </div>
   );
 
   return (
-    <div className="space-y-4 overflow-hidden marquee-mask">
+    <div className="space-y-5 overflow-hidden marquee-mask">
       {/* Row 1 */}
-      <div className="flex w-max gap-4 marquee-track-left hover:[animation-play-state:paused]">
-        {rowOne.map((src, i) => renderTile(src, i, 'r1a'))}
-        {rowOne.map((src, i) => renderTile(src, i, 'r1b'))}
+      <div className="marquee-row overflow-hidden py-1.5">
+        <div className="flex w-max gap-5 marquee-track-left">
+          {rowOne.map((src, i) => renderTile(src, i, 'r1a'))}
+          {rowOne.map((src, i) => renderTile(src, i, 'r1b'))}
+        </div>
       </div>
 
       {/* Row 2 */}
-      <div className="flex w-max gap-4 marquee-track-right hover:[animation-play-state:paused]">
-        {rowTwo.map((src, i) => renderTile(src, i + midpoint, 'r2a'))}
-        {rowTwo.map((src, i) => renderTile(src, i + midpoint, 'r2b'))}
+      <div className="marquee-row overflow-hidden py-1.5">
+        <div className="flex w-max gap-5 marquee-track-right">
+          {rowTwo.map((src, i) => renderTile(src, i + midpoint, 'r2a'))}
+          {rowTwo.map((src, i) => renderTile(src, i + midpoint, 'r2b'))}
+        </div>
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ import {
   MEDIA_ASSETS,
   ORIGINAL_ASSETS,
   CLIENT_LOGOS,
-  TEAM_SPOTLIGHTS,
+  FULL_TEAM_MEMBERS,
   IMPACT_BENCHMARKS,
   PRODUCTS,
   SERVICES,
@@ -28,6 +28,7 @@ import {
   FAQS,
   type ProductCategory,
   type ProductItem,
+  type TeamGroup,
 } from './data/siteData';
 import { Header } from './components/Header';
 import { HeroProductPreview } from './components/HeroProductPreview';
@@ -76,6 +77,14 @@ const CATEGORY_TABS: { id: ProductCategory; label: string }[] = [
   { id: 'compliance', label: 'Compliance & Mobile' },
 ];
 
+const TEAM_GROUP_TABS: { id: TeamGroup; label: string }[] = [
+  { id: 'all', label: `All (${FULL_TEAM_MEMBERS.length})` },
+  { id: 'erp', label: 'ERP & Core' },
+  { id: 'mobile', label: 'Mobile & Apps' },
+  { id: 'qa-pm', label: 'Project & QA' },
+  { id: 'business', label: 'Growth & Gov' },
+];
+
 type ThemeMode = 'light' | 'dark';
 
 export default function App() {
@@ -94,6 +103,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [teamGroup, setTeamGroup] = useState<TeamGroup>('all');
 
   const [leadProduct, setLeadProduct] = useState('');
   const [leadDeployment, setLeadDeployment] = useState('');
@@ -257,6 +267,11 @@ export default function App() {
       );
     });
   }, [selectedCategory, productQuery]);
+
+  const filteredTeam = useMemo(() => {
+    if (teamGroup === 'all') return FULL_TEAM_MEMBERS;
+    return FULL_TEAM_MEMBERS.filter((m) => m.group === teamGroup);
+  }, [teamGroup]);
 
   const currentIndustry =
     INDUSTRIES.find((i) => i.id === activeIndustryId) ?? INDUSTRIES[0];
@@ -1068,26 +1083,48 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Real Team Portrait Strip */}
-                <div className="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <Code2 className="w-4 h-4 text-accent" />
-                      <span>Core Engineering &amp; Product Team</span>
+                {/* Complete Team & Developers Portrait Showcase (All 35) */}
+                <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                        <Code2 className="w-4 h-4 text-accent" />
+                        <span>
+                          Complete Engineering &amp; Product Team ({filteredTeam.length} of{' '}
+                          {FULL_TEAM_MEMBERS.length})
+                        </span>
+                      </div>
+                      <p className="text-xs text-ink-muted">
+                        Click any team member to view their full profile and expertise.
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setActiveModal({ type: 'team' })}
-                      className="text-xs font-semibold text-accent hover:text-accent-strong whitespace-nowrap cursor-pointer"
+                      className="text-xs font-semibold text-accent hover:text-accent-strong whitespace-nowrap cursor-pointer self-start lg:self-auto"
                     >
-                      Explore full team (35+) →
+                      Open searchable directory ({FULL_TEAM_MEMBERS.length}) →
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-                    {TEAM_SPOTLIGHTS.map((member) => (
-                      <div key={member.name} className="text-center group">
-                        <div className="aspect-square rounded-xl overflow-hidden border border-line bg-soft mb-2.5">
+                  <div className="pb-4 border-b border-line overflow-x-auto">
+                    <MorphingTabs
+                      tabs={TEAM_GROUP_TABS}
+                      activeId={teamGroup}
+                      onChange={setTeamGroup}
+                      ariaLabel="Filter team members by department"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+                    {filteredTeam.map((member) => (
+                      <button
+                        key={member.name}
+                        type="button"
+                        onClick={() => setActiveModal({ type: 'team', member: member.name })}
+                        className="group text-left rounded-2xl p-2.5 bg-soft hover:bg-soft-hover border border-line-subtle hover:border-orange-500/45 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <div className="aspect-square rounded-xl overflow-hidden border border-line bg-white/80 mb-3">
                           <SafeImage
                             src={member.photo}
                             alt={member.name}
@@ -1095,11 +1132,11 @@ export default function App() {
                             className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                           />
                         </div>
-                        <p className="text-xs font-medium text-ink leading-tight truncate">
+                        <p className="text-xs sm:text-[13px] font-semibold text-ink leading-snug truncate group-hover:text-accent transition-colors">
                           {member.name}
                         </p>
                         <p className="text-[11px] text-ink-muted truncate mt-0.5">{member.role}</p>
-                      </div>
+                      </button>
                     ))}
                   </div>
 

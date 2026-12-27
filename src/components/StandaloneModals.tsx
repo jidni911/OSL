@@ -4,8 +4,7 @@ import {
   BLOG_POSTS,
   NEWS_AND_EVENTS,
   LEADERSHIP,
-  TEAM_SPOTLIGHTS,
-  FULL_TEAM_ROSTER,
+  FULL_TEAM_MEMBERS,
   PRIVACY_CONTENT,
   CAREER_CONTENT,
   COMPANY_INFO,
@@ -16,7 +15,7 @@ import { MagneticButton } from './InteractiveFX';
 export type ActiveModal =
   | { type: 'article'; index: number }
   | { type: 'news'; index: number }
-  | { type: 'team' }
+  | { type: 'team'; member?: string }
   | { type: 'privacy' }
   | { type: 'career' }
   | null;
@@ -45,12 +44,24 @@ export function StandaloneModals({ modal, onClose, onRequestDemo }: StandaloneMo
 
   useEffect(() => {
     setTeamSearch('');
+    if (modal?.type === 'team' && modal.member) {
+      const targetId = `team-member-${modal.member.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
   }, [modal]);
 
   if (!modal) return null;
 
-  const filteredRoster = FULL_TEAM_ROSTER.filter((name) =>
-    name.toLowerCase().includes(teamSearch.trim().toLowerCase())
+  const q = teamSearch.trim().toLowerCase();
+  const filteredMembers = FULL_TEAM_MEMBERS.filter(
+    (m) =>
+      !q ||
+      m.name.toLowerCase().includes(q) ||
+      m.role.toLowerCase().includes(q) ||
+      m.groupLabel.toLowerCase().includes(q) ||
+      m.bio.toLowerCase().includes(q)
   );
 
   return (
@@ -196,10 +207,11 @@ export function StandaloneModals({ modal, onClose, onRequestDemo }: StandaloneMo
           <div className="flex-1 px-6 sm:px-8 py-8 space-y-8">
             <div>
               <h2 className="text-2xl sm:text-3xl font-display font-bold text-ink">
-                70+ engineers, QA specialists &amp; ERP consultants.
+                Executive Leadership &amp; Full Engineering Team
               </h2>
               <p className="mt-2 text-sm text-ink-muted">
-                Meet the leadership and core technical teams behind ZAB ERP and Orange Solutions Ltd.
+                All {LEADERSHIP.length + FULL_TEAM_MEMBERS.length} profiled leaders, developers, QA
+                engineers, project managers, and specialists across Orange Solutions Ltd.
               </p>
             </div>
 
@@ -207,64 +219,87 @@ export function StandaloneModals({ modal, onClose, onRequestDemo }: StandaloneMo
               {LEADERSHIP.map((leader) => (
                 <div
                   key={leader.name}
-                  className="flex items-start gap-3.5 p-4 rounded-2xl glass-card"
+                  className="flex items-start gap-4 p-4 rounded-2xl glass-card"
                 >
                   <SafeImage
                     src={leader.photo}
                     alt={leader.name}
-                    className="w-14 h-14 rounded-xl object-cover border border-line bg-white shrink-0"
+                    fallbackLabel={leader.name}
+                    className="w-20 h-20 rounded-xl object-cover object-top border border-line bg-white shrink-0"
                   />
-                  <div>
-                    <h3 className="font-display font-bold text-ink text-sm">{leader.name}</h3>
-                    <p className="text-xs font-semibold text-accent">{leader.role}</p>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-accent">{leader.role}</p>
+                    <h3 className="font-display font-bold text-ink text-base mt-0.5 leading-tight">
+                      {leader.name}
+                    </h3>
+                    <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">{leader.bio}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {TEAM_SPOTLIGHTS.map((member) => (
-                <div key={member.name} className="p-3 rounded-2xl glass-card text-center">
-                  <div className="aspect-square rounded-xl overflow-hidden mb-2 bg-soft border border-line">
-                    <SafeImage
-                      src={member.photo}
-                      alt={member.name}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                  <p className="text-xs font-semibold text-ink leading-tight">{member.name}</p>
-                  <p className="text-[11px] text-ink-muted mt-0.5">{member.role}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-line space-y-4">
+            <div className="pt-4 border-t border-line space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="text-sm font-display font-bold text-ink">
-                  Engineering &amp; Operations Roster ({filteredRoster.length})
+                  Developers &amp; Operations ({filteredMembers.length} of{' '}
+                  {FULL_TEAM_MEMBERS.length})
                 </h3>
-                <div className="relative w-full sm:w-56">
+                <div className="relative w-full sm:w-64">
                   <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={teamSearch}
                     onChange={(e) => setTeamSearch(e.target.value)}
-                    placeholder="Filter by name"
+                    placeholder="Search name, role, or skill"
                     className="glass-input w-full h-9 pl-9 pr-3 text-xs rounded-xl"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {filteredRoster.map((name) => (
-                  <div
-                    key={name}
-                    className="px-3.5 py-2.5 rounded-xl bg-soft border border-line-subtle text-sm text-ink"
-                  >
-                    {name}
-                  </div>
-                ))}
-              </div>
+              {filteredMembers.length === 0 ? (
+                <div className="py-10 text-center rounded-2xl bg-soft border border-line-subtle text-sm text-ink-muted">
+                  No team members matched “{teamSearch}”.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredMembers.map((member) => {
+                    const isFocused = modal.member === member.name;
+                    const memberId = `team-member-${member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                    return (
+                      <div
+                        key={member.name}
+                        id={memberId}
+                        className={`flex items-start gap-4 p-4 rounded-2xl glass-card transition-colors ${
+                          isFocused ? 'border-orange-500/60 bg-orange-500/5' : ''
+                        }`}
+                      >
+                        <SafeImage
+                          src={member.photo}
+                          alt={member.name}
+                          fallbackLabel={member.name}
+                          className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover object-top border border-line bg-soft shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h4 className="font-display font-bold text-base text-ink leading-tight">
+                              {member.name}
+                            </h4>
+                            <span className="text-[11px] font-medium text-ink-subtle">
+                              {member.groupLabel}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-accent mt-0.5">{member.role}</p>
+                          {member.bio ? (
+                            <p className="text-xs sm:text-[13px] text-ink-soft mt-2 leading-relaxed">
+                              {member.bio}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         ) : null}
