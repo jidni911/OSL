@@ -1,0 +1,6 @@
+{
+  "name": "Orange Solutions Ltd.",
+  "description": "Enterprise ERP, NBR-approved VAT, DSE brokerage, and digital transformation software by Orange Solutions Ltd. (Make It Orange), Dhaka, Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
