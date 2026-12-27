@@ -105,48 +105,48 @@ export function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative py-20 sm:py-28 border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 border-t border-line-subtle"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Contact Details Column */}
           <div className="lg:col-span-5 space-y-8">
             <div>
-              <p className="text-xs font-semibold text-orange-400 tracking-wide mb-2">
+              <p className="text-xs font-semibold text-accent tracking-wide mb-2">
                 Get in Touch
               </p>
               <h2
                 id="contact-heading"
-                className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-white leading-[1.15]"
+                className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
               >
                 Speak with our ERP architects in Dhaka.
               </h2>
-              <p className="mt-4 text-[15px] text-zinc-400 leading-relaxed">
+              <p className="mt-4 text-[15px] text-ink-muted leading-relaxed">
                 Schedule a tailored live demonstration of ZAB ERP, ZAB VAT, or any industry suite
                 for your finance, operations, and IT teams.
               </p>
             </div>
 
-            <div className="space-y-6 pt-6 border-t border-white/10">
+            <div className="space-y-6 pt-6 border-t border-line">
               <div className="flex items-start gap-3.5">
-                <MapPin className="w-5 h-5 text-orange-400 mt-0.5 shrink-0" />
+                <MapPin className="w-5 h-5 text-accent mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="text-xs font-semibold text-zinc-400">Dhaka Headquarters</h3>
-                  <p className="mt-1 text-sm text-zinc-100 leading-relaxed">
+                  <h3 className="text-xs font-semibold text-ink-muted">Dhaka Headquarters</h3>
+                  <p className="mt-1 text-sm text-ink leading-relaxed">
                     {COMPANY_INFO.address}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <Phone className="w-5 h-5 text-orange-400 mt-0.5 shrink-0" />
+                <Phone className="w-5 h-5 text-accent mt-0.5 shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <h3 className="text-xs font-semibold text-zinc-400">Sales &amp; Support Desk</h3>
+                  <h3 className="text-xs font-semibold text-ink-muted">Sales &amp; Support Desk</h3>
                   {COMPANY_INFO.phones.map((phone) => (
                     <div key={phone} className="flex items-center justify-between gap-2">
                       <a
                         href={`tel:${phone.replace(/\s+/g, '')}`}
-                        className="font-mono text-sm text-zinc-100 hover:text-orange-400 transition-colors tabular-nums"
+                        className="font-mono text-sm text-ink hover:text-accent transition-colors tabular-nums"
                       >
                         {phone}
                       </a>
@@ -154,10 +154,10 @@ export function ContactSection({
                         type="button"
                         onClick={() => handleCopy('Phone number', phone)}
                         aria-label={`Copy ${phone}`}
-                        className="p-1.5 text-zinc-500 hover:text-orange-400 transition-colors cursor-pointer"
+                        className="p-1.5 text-ink-subtle hover:text-accent transition-colors cursor-pointer"
                       >
                         {copiedField === 'Phone number' ? (
-                          <Check className="w-3.5 h-3.5 text-orange-400" />
+                          <Check className="w-3.5 h-3.5 text-accent" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -168,14 +168,14 @@ export function ContactSection({
               </div>
 
               <div className="flex items-start gap-3.5">
-                <Mail className="w-5 h-5 text-orange-400 mt-0.5 shrink-0" />
+                <Mail className="w-5 h-5 text-accent mt-0.5 shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <h3 className="text-xs font-semibold text-zinc-400">Email</h3>
+                  <h3 className="text-xs font-semibold text-ink-muted">Email</h3>
                   {COMPANY_INFO.emails.map((email) => (
                     <div key={email} className="flex items-center justify-between gap-2">
                       <a
                         href={`mailto:${email}`}
-                        className="text-sm text-zinc-100 hover:text-orange-400 transition-colors"
+                        className="text-sm text-ink hover:text-accent transition-colors"
                       >
                         {email}
                       </a>
@@ -183,10 +183,10 @@ export function ContactSection({
                         type="button"
                         onClick={() => handleCopy('Email address', email)}
                         aria-label={`Copy ${email}`}
-                        className="p-1.5 text-zinc-500 hover:text-orange-400 transition-colors cursor-pointer"
+                        className="p-1.5 text-ink-subtle hover:text-accent transition-colors cursor-pointer"
                       >
                         {copiedField === 'Email address' ? (
-                          <Check className="w-3.5 h-3.5 text-orange-400" />
+                          <Check className="w-3.5 h-3.5 text-accent" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -197,10 +197,10 @@ export function ContactSection({
               </div>
 
               <div className="flex items-start gap-3.5">
-                <Clock className="w-5 h-5 text-orange-400 mt-0.5 shrink-0" />
+                <Clock className="w-5 h-5 text-accent mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="text-xs font-semibold text-zinc-400">Office Hours</h3>
-                  <p className="mt-1 text-sm text-zinc-100">{COMPANY_INFO.hours}</p>
+                  <h3 className="text-xs font-semibold text-ink-muted">Office Hours</h3>
+                  <p className="mt-1 text-sm text-ink">{COMPANY_INFO.hours}</p>
                 </div>
               </div>
             </div>
@@ -210,23 +210,23 @@ export function ContactSection({
           <div className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-10">
             {submittedRef ? (
               <div className="py-10 text-center space-y-5 animate-panel-enter">
-                <div className="w-12 h-12 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-400 flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-orange-500/15 border border-orange-500/40 text-accent flex items-center justify-center mx-auto">
                   <Check className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="font-mono text-xs text-zinc-400 tabular-nums">
+                  <p className="font-mono text-xs text-ink-muted tabular-nums">
                     Reference {submittedRef}
                   </p>
-                  <h3 className="mt-2 text-2xl font-display font-bold text-white">
+                  <h3 className="mt-2 text-2xl font-display font-bold text-ink">
                     Thank you, {form.name}. Your consultation request is ready.
                   </h3>
-                  <p className="mt-3 text-sm text-zinc-300 max-w-md mx-auto leading-relaxed">
-                    We prepared your inquiry for <strong className="text-white">{form.product}</strong>{' '}
+                  <p className="mt-3 text-sm text-ink-soft max-w-md mx-auto leading-relaxed">
+                    We prepared your inquiry for <strong className="text-ink">{form.product}</strong>{' '}
                     ({form.deployment} deployment). This preview does not transmit emails automatically;
                     you may reach our sales desk directly at{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.primaryEmail}`}
-                      className="text-orange-400 font-medium hover:underline"
+                      className="text-accent font-medium hover:underline"
                     >
                       {COMPANY_INFO.primaryEmail}
                     </a>{' '}
@@ -259,7 +259,7 @@ export function ContactSection({
                         message: '',
                       });
                     }}
-                    className="px-5 py-3 text-sm font-medium text-zinc-200 border border-white/15 hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+                    className="px-5 py-3 text-sm font-medium text-ink border border-line hover:bg-soft-hover rounded-xl transition-colors cursor-pointer"
                   >
                     Submit Another Request
                   </button>
@@ -268,10 +268,10 @@ export function ContactSection({
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 <div>
-                  <h3 className="text-xl font-display font-bold text-white">
+                  <h3 className="text-xl font-display font-bold text-ink">
                     Schedule a Consultation
                   </h3>
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <p className="mt-1 text-sm text-ink-muted">
                     Fields marked with * are required.
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export function ContactSection({
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Full Name *
                     </label>
@@ -298,14 +298,14 @@ export function ContactSection({
                       }`}
                     />
                     {errors.name ? (
-                      <p className="mt-1.5 text-xs text-red-400">{errors.name}</p>
+                      <p className="mt-1.5 text-xs text-red-500">{errors.name}</p>
                     ) : null}
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-company"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Organization
                     </label>
@@ -324,7 +324,7 @@ export function ContactSection({
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Business Email *
                     </label>
@@ -342,14 +342,14 @@ export function ContactSection({
                       }`}
                     />
                     {errors.email ? (
-                      <p className="mt-1.5 text-xs text-red-400">{errors.email}</p>
+                      <p className="mt-1.5 text-xs text-red-500">{errors.email}</p>
                     ) : null}
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Phone Number *
                     </label>
@@ -367,7 +367,7 @@ export function ContactSection({
                       }`}
                     />
                     {errors.phone ? (
-                      <p className="mt-1.5 text-xs text-red-400">{errors.phone}</p>
+                      <p className="mt-1.5 text-xs text-red-500">{errors.phone}</p>
                     ) : null}
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export function ContactSection({
                   <div>
                     <label
                       htmlFor="contact-product"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Product or Service Interest
                     </label>
@@ -400,7 +400,7 @@ export function ContactSection({
                   <div>
                     <label
                       htmlFor="contact-deployment"
-                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                      className="block text-xs font-semibold text-ink-soft mb-1.5"
                     >
                       Deployment Preference
                     </label>
@@ -421,7 +421,7 @@ export function ContactSection({
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                    className="block text-xs font-semibold text-ink-soft mb-1.5"
                   >
                     Project Scope or Questions
                   </label>

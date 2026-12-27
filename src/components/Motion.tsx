@@ -48,10 +48,9 @@ export function Reveal({
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${distance}px, 0) scale(0.985)`,
-        filter: visible ? 'blur(0px)' : 'blur(4px)',
-        transition: `opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 540ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, filter 500ms ease ${delay}ms`,
-        willChange: 'transform, opacity, filter',
+        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${distance}px, 0) scale(0.988)`,
+        transition: `opacity 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+        willChange: 'transform, opacity',
       }}
     >
       {children}
@@ -118,7 +117,7 @@ export function AnimatedCounter({
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
       {value}
-      {suffix ? <span className="text-orange-400">{suffix}</span> : null}
+      {suffix ? <span className="text-accent">{suffix}</span> : null}
     </span>
   );
 }
@@ -160,13 +159,13 @@ export function AnimatedBar({ percent, className = '', delay = 0 }: AnimatedBarP
   }, []);
 
   return (
-    <div ref={ref} className={`h-1.5 w-full rounded-full bg-white/10 overflow-hidden ${className}`}>
+    <div ref={ref} className={`h-1.5 w-full rounded-full bg-line overflow-hidden ${className}`}>
       <div
-        className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 origin-left shadow-[0_0_12px_rgba(249,115,22,0.5)]"
+        className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 origin-left"
         style={{
           width: `${percent}%`,
           transform: visible ? 'scaleX(1)' : 'scaleX(0)',
-          transition: `transform 750ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+          transition: `transform 880ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
         }}
       />
     </div>
@@ -185,7 +184,7 @@ export function ClientMarquee({ logos }: ClientMarqueeProps) {
   const renderTile = (src: string, idx: number, prefix: string) => (
     <div
       key={`${prefix}-${idx}`}
-      className="shrink-0 w-36 sm:w-44 h-20 bg-white/95 border border-white/20 rounded-xl px-4 py-2.5 flex items-center justify-center shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:border-orange-400 hover:shadow-[0_16px_36px_-14px_rgba(249,115,22,0.45)] group"
+      className="shrink-0 w-36 sm:w-44 h-20 bg-white/95 border border-line rounded-xl px-4 py-2.5 flex items-center justify-center shadow-[0_10px_28px_-14px_rgba(20,20,19,0.2)] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-[1.03] hover:border-orange-400 hover:shadow-[0_16px_36px_-14px_rgba(249,115,22,0.38)] group"
     >
       <img
         src={src}

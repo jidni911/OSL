@@ -34,18 +34,18 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
       aria-labelledby="drawer-product-title"
     >
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"
+        className="scrim-surface absolute inset-0 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
       />
 
-      <aside className="relative z-10 w-full max-w-xl bg-[#0D0D10]/92 backdrop-blur-2xl border-l border-white/12 text-zinc-100 h-full overflow-y-auto shadow-[0_0_80px_rgba(0,0,0,0.8)] flex flex-col animate-drawer-in">
-        <div className="sticky top-0 z-10 bg-[#0D0D10]/85 backdrop-blur-xl border-b border-white/10 px-6 sm:px-8 py-5 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+      <aside className="relative z-10 w-full max-w-xl drawer-surface backdrop-blur-2xl border-l border-line text-ink h-full overflow-y-auto shadow-[0_0_80px_rgba(0,0,0,0.35)] flex flex-col animate-drawer-in">
+        <div className="sticky top-0 z-10 drawer-surface backdrop-blur-xl border-b border-line px-6 sm:px-8 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
             <span>{product.categoryLabel}</span>
             {product.compliance ? (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-orange-400 font-semibold">{product.compliance}</span>
+                <span className="text-accent font-semibold">{product.compliance}</span>
               </>
             ) : null}
           </div>
@@ -53,7 +53,7 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
             type="button"
             onClick={onClose}
             aria-label="Close product details"
-            className="w-10 h-10 -mr-2 inline-flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-10 h-10 -mr-2 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-soft-hover transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -63,20 +63,20 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
           <div>
             <h2
               id="drawer-product-title"
-              className="text-3xl font-display font-bold tracking-tight text-white"
+              className="text-3xl font-display font-bold tracking-tight text-ink"
             >
               {product.name}
             </h2>
-            <p className="mt-2 text-lg text-orange-400 font-medium leading-snug">
+            <p className="mt-2 text-lg text-accent font-medium leading-snug">
               {product.tagline}
             </p>
-            <p className="mt-4 text-[15px] text-zinc-300 leading-relaxed">
+            <p className="mt-4 text-[15px] text-ink-soft leading-relaxed">
               {product.summary}
             </p>
           </div>
 
           {product.image ? (
-            <div className="overflow-hidden rounded-2xl border border-white/12 aspect-[4/3]">
+            <div className="overflow-hidden rounded-2xl border border-line aspect-[4/3]">
               <SafeImage
                 src={product.image}
                 alt={`${product.name} operational environment`}
@@ -86,31 +86,31 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-line">
             <div>
-              <h3 className="text-xs font-semibold text-zinc-400 mb-2">Deployment Options</h3>
-              <p className="text-sm font-medium text-white">
+              <h3 className="text-xs font-semibold text-ink-muted mb-2">Deployment Options</h3>
+              <p className="text-sm font-medium text-ink">
                 {product.deployment.join(' · ')}
               </p>
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-zinc-400 mb-2">Designed For</h3>
-              <p className="text-sm text-zinc-300 leading-relaxed">{product.idealFor}</p>
+              <h3 className="text-xs font-semibold text-ink-muted mb-2">Designed For</h3>
+              <p className="text-sm text-ink-soft leading-relaxed">{product.idealFor}</p>
             </div>
           </div>
 
           <div>
-            <h3 className="text-base font-display font-semibold text-white mb-4">
+            <h3 className="text-base font-display font-semibold text-ink mb-4">
               Included Functional Modules
             </h3>
-            <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            <ul className="divide-y divide-line-subtle border-y border-line-subtle">
               {product.modules.map((mod, idx) => (
                 <li
                   key={mod}
                   style={{ animationDelay: `${80 + idx * 35}ms` }}
-                  className="py-3 flex items-start gap-3 text-sm text-zinc-200 animate-card-pop"
+                  className="py-3 flex items-start gap-3 text-sm text-ink-soft animate-card-pop"
                 >
-                  <Check className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
+                  <Check className="w-4 h-4 text-accent mt-0.5 shrink-0" />
                   <span>{mod}</span>
                 </li>
               ))}
@@ -118,7 +118,7 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
           </div>
         </div>
 
-        <div className="sticky bottom-0 bg-[#0D0D10]/90 backdrop-blur-xl border-t border-white/10 px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div className="sticky bottom-0 drawer-surface backdrop-blur-xl border-t border-line px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <MagneticButton
             type="button"
             onClick={() => onRequestDemo(product.name)}
@@ -130,7 +130,7 @@ export function ProductDrawer({ product, onClose, onRequestDemo }: ProductDrawer
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-zinc-200 border border-white/15 hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-ink border border-line hover:bg-soft-hover rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             Close
           </button>

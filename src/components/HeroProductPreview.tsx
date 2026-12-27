@@ -20,36 +20,30 @@ export function HeroProductPreview() {
   };
 
   return (
-    <div className="relative glass-panel rounded-2xl text-zinc-100 overflow-hidden flex flex-col h-full min-h-[440px]">
-      {/* Top specular shimmer line */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
-      />
-
+    <div className="relative glass-panel rounded-2xl text-ink overflow-hidden flex flex-col h-full min-h-[440px]">
       {/* Ambient internal orange glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-orange-500/18 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-orange-500/16 blur-3xl"
       />
 
       {/* Window Chrome */}
-      <div className="relative z-10 flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b border-white/[0.09] bg-white/[0.03]">
+      <div className="relative z-10 flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b border-line bg-soft">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-2.5 h-2.5 rounded-full bg-orange-500/80 shrink-0" />
-          <div className="w-2.5 h-2.5 rounded-full bg-white/20 shrink-0" />
-          <div className="w-2.5 h-2.5 rounded-full bg-white/20 shrink-0" />
-          <span className="ml-2 font-mono text-[11px] text-zinc-400 truncate">
+          <div className="w-2.5 h-2.5 rounded-full bg-orange-500/85 shrink-0" />
+          <div className="w-2.5 h-2.5 rounded-full bg-ink-subtle/35 shrink-0" />
+          <div className="w-2.5 h-2.5 rounded-full bg-ink-subtle/35 shrink-0" />
+          <span className="ml-2 font-mono text-[11px] text-ink-muted truncate">
             zab.cloud / enterprise-workspace
           </span>
         </div>
-        <span className="font-mono text-[10px] text-orange-400 whitespace-nowrap shrink-0">
+        <span className="font-mono text-[10px] text-accent whitespace-nowrap shrink-0">
           Interactive Preview
         </span>
       </div>
 
       {/* Morphing Sliding-Pill Product Switcher */}
-      <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-white/[0.07] bg-black/20 flex items-center justify-between gap-3 overflow-x-auto">
+      <div className="relative z-10 px-4 sm:px-5 py-3 border-b border-line-subtle bg-chrome flex items-center justify-between gap-3 overflow-x-auto">
         <MorphingTabs
           tabs={TABS}
           activeId={activeTab}
@@ -67,45 +61,45 @@ export function HeroProductPreview() {
         {activeTab === 'overview' ? (
           <>
             <div className="grid grid-cols-3 gap-3">
-              <div className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5 backdrop-blur-md">
-                <p className="text-[11px] text-zinc-400">Net Cash Position</p>
-                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-white tabular-nums">
+              <div className="bg-soft border border-line rounded-xl p-3.5 backdrop-blur-md">
+                <p className="text-[11px] text-ink-muted">Net Cash Position</p>
+                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-ink tabular-nums">
                   ৳ 48.2M
                 </p>
-                <p className="mt-0.5 text-[11px] text-orange-400">+12.4% MoM</p>
+                <p className="mt-0.5 text-[11px] text-accent">+12.4% MoM</p>
               </div>
-              <div className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5 backdrop-blur-md">
-                <p className="text-[11px] text-zinc-400">Active Orders</p>
-                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-white tabular-nums">
+              <div className="bg-soft border border-line rounded-xl p-3.5 backdrop-blur-md">
+                <p className="text-[11px] text-ink-muted">Active Orders</p>
+                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-ink tabular-nums">
                   1,284
                 </p>
-                <p className="mt-0.5 text-[11px] text-zinc-400">14 branches</p>
+                <p className="mt-0.5 text-[11px] text-ink-muted">14 branches</p>
               </div>
-              <div className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5 backdrop-blur-md">
-                <p className="text-[11px] text-zinc-400">Mushak 9.1</p>
-                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-white tabular-nums">
+              <div className="bg-soft border border-line rounded-xl p-3.5 backdrop-blur-md">
+                <p className="text-[11px] text-ink-muted">Mushak 9.1</p>
+                <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-ink tabular-nums">
                   Synced
                 </p>
-                <p className="mt-0.5 text-[11px] text-zinc-400">NBR ready</p>
+                <p className="mt-0.5 text-[11px] text-ink-muted">NBR ready</p>
               </div>
             </div>
 
             {/* Clean Revenue Velocity Chart */}
-            <div className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-4">
+            <div className="bg-soft border border-line-subtle rounded-xl p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-medium text-zinc-300">
+                <span className="text-xs font-medium text-ink-soft">
                   Monthly Consolidated Revenue (Illustrative)
                 </span>
-                <span className="font-mono text-[11px] text-zinc-400 tabular-nums">Q1–Q4</span>
+                <span className="font-mono text-[11px] text-ink-muted tabular-nums">Q1–Q4</span>
               </div>
               <div className="grid grid-cols-12 gap-1.5 items-end h-24">
                 {[38, 44, 42, 56, 52, 68, 63, 74, 71, 84, 79, 94].map((h, i) => (
                   <div
                     key={i}
-                    className={`rounded-t-[4px] transition-all duration-300 hover:brightness-125 ${
+                    className={`rounded-t-[4px] transition-all duration-400 hover:brightness-110 ${
                       i >= 9
-                        ? 'bg-gradient-to-t from-orange-600 to-amber-400 shadow-[0_0_16px_rgba(249,115,22,0.45)]'
-                        : 'bg-white/15'
+                        ? 'bg-gradient-to-t from-orange-600 to-amber-400'
+                        : 'bg-line'
                     }`}
                     style={{ height: `${h}%` }}
                   />
@@ -115,7 +109,7 @@ export function HeroProductPreview() {
 
             {/* Interactive Approval Queue */}
             <div className="space-y-2">
-              <p className="text-[11px] font-medium text-zinc-400">
+              <p className="text-[11px] font-medium text-ink-muted">
                 Pending Workflow Approvals — click to test
               </p>
               {[
@@ -126,11 +120,11 @@ export function HeroProductPreview() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 bg-white/[0.04] border border-white/[0.09] hover:border-orange-500/40 rounded-xl px-3.5 py-2.5 transition-colors"
+                    className="flex items-center justify-between gap-3 bg-soft border border-line hover:border-orange-500/45 rounded-xl px-3.5 py-2.5 transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-zinc-100 truncate">{item.title}</p>
-                      <p className="font-mono text-[11px] text-zinc-400 tabular-nums">
+                      <p className="text-xs font-medium text-ink truncate">{item.title}</p>
+                      <p className="font-mono text-[11px] text-ink-muted tabular-nums">
                         {item.amount}
                       </p>
                     </div>
@@ -139,7 +133,7 @@ export function HeroProductPreview() {
                       onClick={() => toggleApprove(item.id)}
                       className={`inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
                         done
-                          ? 'bg-orange-500/15 text-orange-300 border border-orange-500/40'
+                          ? 'bg-orange-500/15 text-accent border border-orange-500/40'
                           : 'bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white'
                       }`}
                     >
@@ -162,15 +156,15 @@ export function HeroProductPreview() {
         {activeTab === 'vat' ? (
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-semibold text-orange-400">NBR-Approved Compliance Engine</p>
-              <h3 className="mt-1 text-base font-display font-semibold text-white">
+              <p className="text-xs font-semibold text-accent">NBR-Approved Compliance Engine</p>
+              <h3 className="mt-1 text-base font-display font-semibold text-ink">
                 Automated Mushak Registers &amp; Tax Reconciliation
               </h3>
             </div>
 
-            <div className="overflow-x-auto border border-white/[0.09] rounded-xl bg-black/20">
+            <div className="overflow-x-auto border border-line rounded-xl bg-soft">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.04] text-zinc-400 border-b border-white/[0.09]">
+                <thead className="bg-chrome text-ink-muted border-b border-line">
                   <tr>
                     <th className="py-2.5 px-3 font-medium">Form</th>
                     <th className="py-2.5 px-3 font-medium">Register Type</th>
@@ -178,7 +172,7 @@ export function HeroProductPreview() {
                     <th className="py-2.5 px-3 font-medium text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
+                <tbody className="divide-y divide-line-subtle font-mono tabular-nums">
                   {[
                     { form: '6.1', name: 'Purchase Register', count: '1,420', status: 'Synced' },
                     { form: '6.2', name: 'Sales Register', count: '3,892', status: 'Synced' },
@@ -186,11 +180,11 @@ export function HeroProductPreview() {
                     { form: '4.3', name: 'Input-Output Coeff.', count: '148', status: 'Verified' },
                     { form: '9.1', name: 'Monthly VAT Return', count: '1', status: 'Ready' },
                   ].map((row) => (
-                    <tr key={row.form} className="hover:bg-white/[0.04] transition-colors">
-                      <td className="py-2.5 px-3 text-orange-400 font-semibold">{row.form}</td>
-                      <td className="py-2.5 px-3 font-sans text-zinc-100">{row.name}</td>
-                      <td className="py-2.5 px-3 text-right text-zinc-300">{row.count}</td>
-                      <td className="py-2.5 px-3 text-right font-sans text-zinc-300">{row.status}</td>
+                    <tr key={row.form} className="hover:bg-soft-hover transition-colors">
+                      <td className="py-2.5 px-3 text-accent font-semibold">{row.form}</td>
+                      <td className="py-2.5 px-3 font-sans text-ink">{row.name}</td>
+                      <td className="py-2.5 px-3 text-right text-ink-soft">{row.count}</td>
+                      <td className="py-2.5 px-3 text-right font-sans text-ink-soft">{row.status}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -198,15 +192,15 @@ export function HeroProductPreview() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5">
-                <p className="text-[11px] text-zinc-400">Output VAT Payable</p>
-                <p className="mt-1 font-mono text-base font-semibold text-white tabular-nums">
+              <div className="bg-soft border border-line rounded-xl p-3.5">
+                <p className="text-[11px] text-ink-muted">Output VAT Payable</p>
+                <p className="mt-1 font-mono text-base font-semibold text-ink tabular-nums">
                   ৳ 2,418,900
                 </p>
               </div>
-              <div className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5">
-                <p className="text-[11px] text-zinc-400">Input Tax Rebate</p>
-                <p className="mt-1 font-mono text-base font-semibold text-orange-400 tabular-nums">
+              <div className="bg-soft border border-line rounded-xl p-3.5">
+                <p className="text-[11px] text-ink-muted">Input Tax Rebate</p>
+                <p className="mt-1 font-mono text-base font-semibold text-accent tabular-nums">
                   ৳ 1,694,250
                 </p>
               </div>
@@ -218,12 +212,12 @@ export function HeroProductPreview() {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold text-orange-400">Offline-Resilient Restaurant POS</p>
-                <h3 className="mt-1 text-base font-display font-semibold text-white">
+                <p className="text-xs font-semibold text-accent">Offline-Resilient Restaurant POS</p>
+                <h3 className="mt-1 text-base font-display font-semibold text-ink">
                   Live Kitchen Display (KDS) Queue
                 </h3>
               </div>
-              <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+              <span className="font-mono text-[11px] text-ink-muted tabular-nums">
                 4 Active Tickets
               </span>
             </div>
@@ -241,24 +235,24 @@ export function HeroProductPreview() {
                     key={ticket.id}
                     className={`border rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-all duration-200 ${
                       done
-                        ? 'bg-white/[0.02] border-white/[0.06] opacity-65'
-                        : 'bg-white/[0.05] border-white/[0.1] hover:border-orange-500/40'
+                        ? 'bg-chrome border-line-subtle opacity-65'
+                        : 'bg-soft border-line hover:border-orange-500/45'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-semibold text-zinc-100">{ticket.table}</span>
-                        <span className="font-mono text-orange-400 tabular-nums">{ticket.time}</span>
+                        <span className="font-semibold text-ink">{ticket.table}</span>
+                        <span className="font-mono text-accent tabular-nums">{ticket.time}</span>
                       </div>
-                      <p className="text-xs text-zinc-400 leading-snug">{ticket.items}</p>
+                      <p className="text-xs text-ink-muted leading-snug">{ticket.items}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => toggleApprove(ticket.id)}
                       className={`w-full py-1.5 text-[11px] font-semibold rounded-lg transition-all active:scale-95 cursor-pointer ${
                         done
-                          ? 'bg-orange-500/15 text-orange-300 border border-orange-500/35'
-                          : 'bg-white/10 hover:bg-orange-600 text-zinc-100 hover:text-white'
+                          ? 'bg-orange-500/15 text-accent border border-orange-500/35'
+                          : 'bg-chrome border border-line hover:bg-orange-600 hover:border-orange-600 text-ink hover:text-white'
                       }`}
                     >
                       {done ? 'Served ✓' : 'Mark Ready'}
@@ -273,8 +267,8 @@ export function HeroProductPreview() {
         {activeTab === 'mrp' ? (
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-semibold text-orange-400">Manufacturing &amp; Production</p>
-              <h3 className="mt-1 text-base font-display font-semibold text-white">
+              <p className="text-xs font-semibold text-accent">Manufacturing &amp; Production</p>
+              <h3 className="mt-1 text-base font-display font-semibold text-ink">
                 Batch Yield &amp; Work-Order Tracking
               </h3>
             </div>
@@ -287,28 +281,28 @@ export function HeroProductPreview() {
               ].map((wo) => (
                 <div
                   key={wo.batch}
-                  className="bg-white/[0.04] border border-white/[0.09] rounded-xl p-3.5 space-y-2"
+                  className="bg-soft border border-line rounded-xl p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between text-xs gap-2">
-                    <span className="font-medium text-zinc-100 truncate">{wo.batch}</span>
-                    <span className="font-mono text-orange-400 tabular-nums shrink-0">
+                    <span className="font-medium text-ink truncate">{wo.batch}</span>
+                    <span className="font-mono text-accent tabular-nums shrink-0">
                       {wo.pct}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-line overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)]"
                       style={{ width: `${wo.pct}%` }}
                     />
                   </div>
-                  <p className="font-mono text-[11px] text-zinc-400 tabular-nums">{wo.qty}</p>
+                  <p className="font-mono text-[11px] text-ink-muted tabular-nums">{wo.qty}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : null}
 
-        <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-zinc-500">
+        <div className="pt-3 border-t border-line-subtle flex items-center justify-between text-[11px] text-ink-subtle">
           <span>Illustrative interface preview</span>
           <span className="font-mono tabular-nums">Cloud · On-Premise · Hybrid</span>
         </div>

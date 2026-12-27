@@ -118,23 +118,23 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
     <section
       id="estimator"
       aria-labelledby="estimator-heading"
-      className="relative border-y border-white/[0.08] py-20 sm:py-28"
+      className="relative border-y border-line-subtle py-20 sm:py-28"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Controls Column */}
           <div className="lg:col-span-7 space-y-8">
             <div>
-              <p className="text-xs font-semibold text-orange-400 tracking-wide mb-2">
+              <p className="text-xs font-semibold text-accent tracking-wide mb-2">
                 Solution Configurator
               </p>
               <h2
                 id="estimator-heading"
-                className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-white leading-[1.15]"
+                className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-ink leading-[1.15]"
               >
                 Estimate your ZAB edition and rollout window.
               </h2>
-              <p className="mt-3 text-[15px] text-zinc-400 leading-relaxed max-w-xl">
+              <p className="mt-3 text-[15px] text-ink-muted leading-relaxed max-w-xl">
                 Adjust team size, sector, and deployment preferences to preview a tailored module
                 stack before speaking with our implementation engineers.
               </p>
@@ -143,10 +143,10 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
             {/* Active Users Slider */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label htmlFor="user-count-slider" className="text-sm font-semibold text-zinc-100">
+                <label htmlFor="user-count-slider" className="text-sm font-semibold text-ink">
                   Concurrent Software Users
                 </label>
-                <span className="font-mono text-base font-semibold text-orange-400 tabular-nums">
+                <span className="font-mono text-base font-semibold text-accent tabular-nums">
                   {users >= 300 ? '300+ users' : `${users} users`}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
                 onChange={(e) => setUsers(Number(e.target.value))}
                 className="orange-slider"
               />
-              <div className="flex justify-between text-xs text-zinc-500 font-mono tabular-nums">
+              <div className="flex justify-between text-xs text-ink-subtle font-mono tabular-nums">
                 <span>5</span>
                 <span>75</span>
                 <span>150</span>
@@ -171,7 +171,7 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
 
             {/* Industry Sector Selection */}
             <div className="space-y-3">
-              <label htmlFor="estimator-sector" className="block text-sm font-semibold text-zinc-100">
+              <label htmlFor="estimator-sector" className="block text-sm font-semibold text-ink">
                 Primary Business Sector
               </label>
               <select
@@ -190,7 +190,7 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
 
             {/* Deployment Model Morphing Segmented Control */}
             <div className="space-y-3">
-              <span className="block text-sm font-semibold text-zinc-100">
+              <span className="block text-sm font-semibold text-ink">
                 Preferred Deployment Model
               </span>
               <MorphingTabs
@@ -203,7 +203,7 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
 
             {/* Optional Add-ons */}
             <div className="flex flex-wrap gap-6 pt-1">
-              <label className="inline-flex items-center gap-2.5 text-sm font-medium text-zinc-200 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2.5 text-sm font-medium text-ink-soft cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={needsVat}
@@ -213,7 +213,7 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
                 <span>Include NBR-Approved ZAB VAT</span>
               </label>
 
-              <label className="inline-flex items-center gap-2.5 text-sm font-medium text-zinc-200 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2.5 text-sm font-medium text-ink-soft cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={needsMobile}
@@ -225,40 +225,40 @@ export function SolutionEstimator({ onApplyRecommendation }: SolutionEstimatorPr
             </div>
           </div>
 
-          {/* Live 3D Tilt Liquid-Glass Recommendation Card */}
+          {/* Live 3D Tilt Glass Recommendation Card */}
           <div className="lg:col-span-5">
-            <TiltGlassCard maxTilt={5} className="glass-panel rounded-2xl p-6 sm:p-8">
+            <TiltGlassCard maxTilt={4.5} className="glass-panel rounded-2xl p-6 sm:p-8">
               <div className="flex flex-col justify-between space-y-8">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+                  <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                     <span>Recommended Edition</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-orange-400">{deployment}</span>
+                    <span className="text-accent">{deployment}</span>
                   </div>
-                  <h3 className="mt-2 text-3xl font-display font-bold tracking-tight text-white">
+                  <h3 className="mt-2 text-3xl font-display font-bold tracking-tight text-ink">
                     {estimate.edition}
                   </h3>
-                  <p className="mt-2.5 text-sm text-zinc-300 leading-relaxed">
+                  <p className="mt-2.5 text-sm text-ink-soft leading-relaxed">
                     {estimate.rationale}
                   </p>
 
-                  <div className="mt-6 py-5 border-y border-white/10 flex items-baseline justify-between gap-4">
-                    <span className="text-xs font-medium text-zinc-400">
+                  <div className="mt-6 py-5 border-y border-line flex items-baseline justify-between gap-4">
+                    <span className="text-xs font-medium text-ink-muted">
                       Estimated Go-Live Window
                     </span>
-                    <span className="font-mono text-2xl font-semibold text-orange-400 tabular-nums">
+                    <span className="font-mono text-2xl font-semibold text-accent tabular-nums">
                       {estimate.weeksMin}–{estimate.weeksMax} Weeks
                     </span>
                   </div>
 
                   <div className="mt-6">
-                    <p className="text-xs font-semibold text-zinc-400 mb-3">
+                    <p className="text-xs font-semibold text-ink-muted mb-3">
                       Suggested Module Stack
                     </p>
                     <ul className="space-y-2.5">
                       {estimate.modules.map((mod) => (
-                        <li key={mod} className="flex items-start gap-2.5 text-sm text-zinc-100">
-                          <Check className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
+                        <li key={mod} className="flex items-start gap-2.5 text-sm text-ink">
+                          <Check className="w-4 h-4 text-accent mt-0.5 shrink-0" />
                           <span>{mod}</span>
                         </li>
                       ))}

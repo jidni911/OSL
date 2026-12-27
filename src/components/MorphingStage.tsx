@@ -57,52 +57,95 @@ interface MorphingStageProps {
 
 export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const barRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const activeIdxRef = useRef(0);
 
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReduceMotion(prefersReduced);
-    if (prefersReduced) return;
 
-    const update = () => {
+    let targetP = 0;
+    let currentP = 0;
+    let rafId = 0;
+    let running = false;
+
+    const tick = () => {
+      if (prefersReduced) {
+        currentP = targetP;
+      } else {
+        currentP += (targetP - currentP) * 0.12;
+        if (Math.abs(targetP - currentP) < 0.0004) currentP = targetP;
+      }
+
+      const entry = Math.min(currentP / 0.22, 1);
+      const easedEntry = 1 - Math.pow(1 - entry, 3);
+      const scale = prefersReduced ? 1 : 0.88 + easedEntry * 0.12;
+      const radius = prefersReduced ? 20 : 38 - easedEntry * 20;
+
+      if (frameRef.current) {
+        frameRef.current.style.transform = `scale(${scale.toFixed(4)})`;
+        frameRef.current.style.borderRadius = `${radius.toFixed(1)}px`;
+      }
+
+      const nextIdx = Math.min(
+        SCENES.length - 1,
+        Math.floor(currentP * SCENES.length)
+      );
+
+      SCENES.forEach((_, idx) => {
+        const segStart = idx / SCENES.length;
+        const segWidth = 1 / SCENES.length;
+        const fill = Math.min(Math.max((currentP - segStart) / segWidth, 0), 1);
+        const bar = barRefs.current[idx];
+        if (bar) {
+          bar.style.transform = `scaleX(${fill.toFixed(4)})`;
+        }
+        const imgWrap = imgRefs.current[idx];
+        if (imgWrap && !prefersReduced && idx === nextIdx) {
+          const zoom = 1.03 + currentP * 0.09;
+          imgWrap.style.transform = `scale(${zoom.toFixed(4)})`;
+        }
+      });
+
+      if (nextIdx !== activeIdxRef.current) {
+        activeIdxRef.current = nextIdx;
+        setActiveIdx(nextIdx);
+      }
+
+      if (currentP === targetP) {
+        running = false;
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const readTarget = () => {
       const el = sectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const scrollable = el.offsetHeight - window.innerHeight;
       if (scrollable <= 0) return;
-      const raw = -rect.top / scrollable;
-      setProgress(Math.min(Math.max(raw, 0), 1));
+      targetP = Math.min(Math.max(-rect.top / scrollable, 0), 1);
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    let rafId = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', update);
+    readTarget();
+    window.addEventListener('scroll', readTarget, { passive: true });
+    window.addEventListener('resize', readTarget);
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', readTarget);
+      window.removeEventListener('resize', readTarget);
     };
   }, []);
 
-  // Morph container from compact rounded capsule into full widescreen showcase
-  const entry = Math.min(progress / 0.22, 1);
-  const easedEntry = 1 - Math.pow(1 - entry, 3);
-  const scale = reduceMotion ? 1 : 0.88 + easedEntry * 0.12;
-  const radius = reduceMotion ? 20 : 38 - easedEntry * 20;
-
-  const activeIdx = Math.min(
-    SCENES.length - 1,
-    Math.floor(progress * SCENES.length)
-  );
   const activeScene = SCENES[activeIdx];
 
   return (
@@ -113,17 +156,13 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
     >
       <div className="sticky top-0 h-screen flex flex-col justify-center px-6 lg:px-10">
         <div
-          className="relative max-w-7xl w-full h-[76vh] max-h-[680px] mx-auto overflow-hidden glass-panel border-white/15 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.2)] will-change-transform"
-          style={{
-            transform: `scale(${scale})`,
-            borderRadius: `${radius}px`,
-            transition: 'border-radius 90ms linear, transform 90ms linear',
-          }}
+          ref={frameRef}
+          className="relative max-w-7xl w-full h-[76vh] max-h-[680px] mx-auto overflow-hidden border border-line shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)]"
+          style={{ willChange: 'transform', borderRadius: '38px', transform: 'scale(0.88)' }}
         >
-          {/* Cross-fading full-bleed real photography with scroll-driven subtle zoom */}
+          {/* Full-bleed photography with damped zoom & dark vignette (stays crisp in both themes) */}
           {SCENES.map((scene, idx) => {
             const isActive = idx === activeIdx;
-            const localZoom = 1.04 + (progress * 0.12) * (idx === 1 ? 0.9 : 1);
             return (
               <div
                 key={scene.id}
@@ -131,57 +170,52 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
                 style={{ opacity: isActive ? 1 : 0 }}
                 aria-hidden={!isActive}
               >
-                <SafeImage
-                  src={scene.image}
-                  alt={scene.title}
-                  fallbackLabel={scene.eyebrow}
-                  className="w-full h-full object-cover will-change-transform"
-                  style={{
-                    transform: reduceMotion ? undefined : `scale(${localZoom})`,
-                    transition: 'transform 160ms linear',
+                <div
+                  ref={(el) => {
+                    imgRefs.current[idx] = el;
                   }}
-                />
-                {/* Deep obsidian editorial vignette for guaranteed crisp white text contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08080A]/95 via-[#08080A]/50 to-[#08080A]/25" />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#08080A]/88 via-[#08080A]/40 to-transparent" />
+                  className="w-full h-full"
+                  style={{ willChange: 'transform' }}
+                >
+                  <SafeImage
+                    src={scene.image}
+                    alt={scene.title}
+                    fallbackLabel={scene.eyebrow}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08080A]/94 via-[#08080A]/45 to-[#08080A]/22" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#08080A]/86 via-[#08080A]/36 to-transparent" />
               </div>
             );
           })}
 
-          {/* Top scene selector progress dots/rails */}
+          {/* Top scene progress rails */}
           <div className="absolute top-6 inset-x-8 z-20 flex items-center justify-between gap-6">
             <span className="font-mono text-xs text-orange-300 tracking-wide">
               Scroll-Driven Showcase
             </span>
             <div className="flex items-center gap-2">
-              {SCENES.map((scene, idx) => {
-                const segStart = idx / SCENES.length;
-                const segWidth = 1 / SCENES.length;
-                const fill = Math.min(Math.max((progress - segStart) / segWidth, 0), 1);
-                return (
+              {SCENES.map((scene, idx) => (
+                <div
+                  key={scene.id}
+                  className="w-16 h-1 rounded-full bg-white/25 overflow-hidden backdrop-blur-md"
+                >
                   <div
-                    key={scene.id}
-                    className="w-16 h-1 rounded-full bg-white/20 overflow-hidden backdrop-blur-md"
-                  >
-                    <div
-                      className="h-full bg-gradient-to-r from-orange-500 to-amber-300 origin-left"
-                      style={{
-                        transform: `scaleX(${fill})`,
-                        transition: 'transform 80ms linear',
-                      }}
-                    />
-                  </div>
-                );
-              })}
+                    ref={(el) => {
+                      barRefs.current[idx] = el;
+                    }}
+                    className="h-full bg-gradient-to-r from-orange-500 to-amber-300 origin-left"
+                    style={{ transform: 'scaleX(0)', willChange: 'transform' }}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Bottom Frosted Kinetic Narrative Dock */}
+          {/* Bottom Narrative Overlay */}
           <div className="absolute bottom-8 inset-x-8 z-20 flex items-end justify-between gap-8">
-            <div
-              key={activeScene.id}
-              className="max-w-xl animate-panel-enter space-y-3"
-            >
+            <div key={activeScene.id} className="max-w-xl animate-panel-enter space-y-3">
               <p className="font-mono text-xs font-semibold text-orange-400 tracking-wide">
                 {activeScene.eyebrow}
               </p>
@@ -193,7 +227,7 @@ export function MorphingStage({ onInspectProductId }: MorphingStageProps) {
               </p>
             </div>
 
-            <div className="glass-panel rounded-2xl p-5 shrink-0 flex flex-col gap-4 min-w-[230px] border-white/20">
+            <div className="rounded-2xl p-5 shrink-0 flex flex-col gap-4 min-w-[230px] bg-black/45 backdrop-blur-xl border border-white/20 shadow-2xl">
               <div>
                 <p className="text-[11px] text-zinc-300">{activeScene.statLabel}</p>
                 <p className="mt-1 font-mono text-3xl font-bold bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent tabular-nums">

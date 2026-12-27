@@ -8,6 +8,8 @@ import {
   FileText,
   Sparkles,
   Users,
+  Sun,
+  Moon,
   X,
 } from 'lucide-react';
 import {
@@ -33,6 +35,8 @@ interface CommandItem {
 
 interface CommandPaletteProps {
   open: boolean;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
   onClose: () => void;
   onSelectProduct: (product: ProductItem) => void;
   onSelectIndustry: (industryId: string) => void;
@@ -42,6 +46,8 @@ interface CommandPaletteProps {
 
 export function CommandPalette({
   open,
+  theme,
+  onToggleTheme,
   onClose,
   onSelectProduct,
   onSelectIndustry,
@@ -54,6 +60,15 @@ export function CommandPalette({
 
   const commands = useMemo<CommandItem[]>(() => {
     const actions: CommandItem[] = [
+      {
+        id: 'act-theme',
+        group: 'Actions',
+        title: theme === 'light' ? 'Switch to Dark Glass Theme' : 'Switch to Light Glass Theme',
+        subtitle: 'Toggle obsidian dark vs. frosted pearl appearance',
+        keywords: 'theme dark light mode appearance toggle sun moon',
+        icon: theme === 'light' ? Moon : Sun,
+        run: onToggleTheme,
+      },
       {
         id: 'act-demo',
         group: 'Actions',
@@ -168,7 +183,7 @@ export function CommandPalette({
     ];
 
     return [...actions, ...products, ...industries, ...services, ...insights];
-  }, [onSelectProduct, onSelectIndustry, onOpenModal, onJumpTo]);
+  }, [theme, onToggleTheme, onSelectProduct, onSelectIndustry, onOpenModal, onJumpTo]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -232,14 +247,13 @@ export function CommandPalette({
       aria-label="Quick command palette"
     >
       <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-md animate-fade-in"
+        className="scrim-surface absolute inset-0 backdrop-blur-md animate-fade-in"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-2xl rounded-2xl bg-[#0E0E12]/90 backdrop-blur-2xl border border-white/15 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.9),0_0_60px_-20px_rgba(249,115,22,0.3),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden animate-panel-enter">
-        {/* Search header */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
-          <Search className="w-5 h-5 text-orange-400 shrink-0" />
+      <div className="relative z-10 w-full max-w-2xl rounded-2xl drawer-surface backdrop-blur-2xl border border-line shadow-[0_32px_90px_-16px_rgba(0,0,0,0.45)] overflow-hidden animate-panel-enter">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-line">
+          <Search className="w-5 h-5 text-accent shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -248,24 +262,23 @@ export function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Jump to any ZAB product, industry, article, or action..."
-            className="flex-1 bg-transparent text-sm sm:text-base text-white placeholder:text-zinc-500 focus:outline-none"
+            placeholder="Jump to any ZAB product, industry, article, or toggle theme..."
+            className="flex-1 bg-transparent text-sm sm:text-base text-ink placeholder:text-ink-subtle focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-soft-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Results list */}
         <div className="max-h-[54vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-zinc-400">
-              No matches for “{query}”. Try “VAT”, “Brokerage”, “Hospital”, or “Demo”.
+            <div className="py-12 text-center text-sm text-ink-muted">
+              No matches for “{query}”. Try “VAT”, “Brokerage”, “Theme”, or “Demo”.
             </div>
           ) : (
             <ul className="space-y-0.5">
@@ -283,32 +296,32 @@ export function CommandPalette({
                       }}
                       className={`w-full flex items-center justify-between gap-4 px-3.5 py-3 rounded-xl text-left transition-all duration-150 cursor-pointer ${
                         active
-                          ? 'bg-gradient-to-r from-orange-600/25 to-amber-500/10 border border-orange-500/40'
-                          : 'border border-transparent hover:bg-white/[0.05]'
+                          ? 'bg-orange-500/14 border border-orange-500/40'
+                          : 'border border-transparent hover:bg-soft'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                             active
-                              ? 'bg-orange-500/25 text-orange-300'
-                              : 'bg-white/[0.06] text-zinc-400'
+                              ? 'bg-orange-500/20 text-accent'
+                              : 'bg-soft text-ink-muted border border-line-subtle'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-white truncate">{item.title}</p>
-                          <p className="text-xs text-zinc-400 truncate">{item.subtitle}</p>
+                          <p className="text-sm font-medium text-ink truncate">{item.title}</p>
+                          <p className="text-xs text-ink-muted truncate">{item.subtitle}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="hidden sm:inline font-mono text-[10px] text-zinc-500">
+                        <span className="hidden sm:inline font-mono text-[10px] text-ink-subtle">
                           {item.group}
                         </span>
                         <ArrowRight
                           className={`w-4 h-4 transition-all ${
-                            active ? 'text-orange-400 translate-x-0.5' : 'text-zinc-600'
+                            active ? 'text-accent translate-x-0.5' : 'text-ink-subtle'
                           }`}
                         />
                       </div>
@@ -320,10 +333,9 @@ export function CommandPalette({
           )}
         </div>
 
-        {/* Footer hints */}
-        <div className="px-5 py-2.5 border-t border-white/[0.08] bg-black/30 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+        <div className="px-5 py-2.5 border-t border-line-subtle bg-chrome flex items-center justify-between text-[11px] text-ink-subtle font-mono">
           <span>↑↓ Navigate · ↵ Open · Esc Close</span>
-          <span className="text-orange-400/90">ZAB Quick Navigator</span>
+          <span className="text-accent">ZAB Quick Navigator</span>
         </div>
       </div>
     </div>
